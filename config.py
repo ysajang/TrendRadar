@@ -11,6 +11,10 @@ BASE_DIR = Path(__file__).parent
 DATA_DIR = BASE_DIR / "data"
 DATA_DIR.mkdir(exist_ok=True)
 
+# 실행 로그 (v2.11): logs/trend-bot_YYYYMMDD.log, 보관 일수가 지난 로그는 실행 때 삭제
+LOG_DIR = BASE_DIR / "logs"
+LOG_KEEP_DAYS = 30
+
 # ──────────────────────────────────────────────
 # Telegram
 # ──────────────────────────────────────────────

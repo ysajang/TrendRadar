@@ -31,6 +31,7 @@ from storage.json_store import (
 )
 from notifier.telegram import format_report, send_report
 from notifier.notion import save_report
+from storage.log_files import log_path, cleanup_logs
 
 KST = timezone(timedelta(hours=9))
 
@@ -40,10 +41,7 @@ logging.basicConfig(
     format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
     handlers=[
         logging.StreamHandler(sys.stdout),
-        logging.FileHandler(
-            f"trend-bot_{datetime.now(KST).strftime('%Y%m%d')}.log",
-            encoding="utf-8",
-        ),
+        logging.FileHandler(log_path(datetime.now(KST)), encoding="utf-8"),
     ],
 )
 logger = logging.getLogger("main")
@@ -63,6 +61,7 @@ async def run() -> int:
     logger.info("=" * 50)
     logger.info("TrendRadar Bot v2 실행 시작")
     logger.info("=" * 50)
+    cleanup_logs(datetime.now(KST))
 
     # ── Layer 1: 트렌드 발견 (RSS) ──
     layer1_items = await fetch_all_feeds()
