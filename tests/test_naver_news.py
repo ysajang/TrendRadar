@@ -159,7 +159,7 @@ SAMPLE_API_RESPONSE = {
 
 class TestSearchByKeywords:
     def test_empty_keywords_returns_empty(self):
-        result = asyncio.get_event_loop().run_until_complete(
+        result = asyncio.run(
             search_by_keywords([], include_categories=False)
         )
         assert result == []
@@ -185,7 +185,7 @@ class TestSearchByKeywords:
         mock_session.__aexit__ = AsyncMock(return_value=False)
         mock_session_cls.return_value = mock_session
 
-        result = asyncio.get_event_loop().run_until_complete(
+        result = asyncio.run(
             search_by_keywords(["삼성"], include_categories=False)
         )
         assert len(result) == 2
@@ -212,7 +212,7 @@ class TestSearchByKeywords:
         mock_session.__aexit__ = AsyncMock(return_value=False)
         mock_session_cls.return_value = mock_session
 
-        result = asyncio.get_event_loop().run_until_complete(
+        result = asyncio.run(
             search_by_keywords(["AI"], include_categories=False)
         )
         assert result == []
@@ -239,7 +239,7 @@ class TestSearchByKeywords:
         mock_session_cls.return_value = mock_session
 
         # 2개 키워드 검색 → 같은 결과 반환 → 중복 제거
-        result = asyncio.get_event_loop().run_until_complete(
+        result = asyncio.run(
             search_by_keywords(["삼성", "반도체"], include_categories=False)
         )
         assert len(result) == 2  # 4건이 아닌 2건 (제목 중복 제거)
@@ -252,7 +252,7 @@ class TestSearchByKeywords:
         mock_config.NAVER_NEWS_PER_QUERY = 10
         mock_config.NAVER_QPS_LIMIT = 9
 
-        result = asyncio.get_event_loop().run_until_complete(
+        result = asyncio.run(
             search_by_keywords(["테스트"], include_categories=False)
         )
         assert result == []

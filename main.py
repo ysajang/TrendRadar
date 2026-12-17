@@ -30,6 +30,7 @@ from storage.json_store import (
     load_recent_keyword_sets,
 )
 from notifier.telegram import format_report, send_report
+from notifier.notion import save_report
 
 KST = timezone(timedelta(hours=9))
 
@@ -179,6 +180,12 @@ async def run() -> int:
         logger.info("텔레그램 발송 완료")
     else:
         logger.warning("텔레그램 발송 실패 또는 설정 없음")
+
+    # ── 노션 사본 저장 (실패해도 종료 코드 영향 없음) ──
+    try:
+        await save_report(report, formatted)
+    except Exception as e:
+        logger.error(f"노션 저장 실패 (리포트는 발송됨): {type(e).__name__}")
 
     return 0
 

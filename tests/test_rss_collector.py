@@ -221,7 +221,7 @@ def _make_rss_xml() -> bytes:
 
 class TestFetchAllFeeds:
     def test_empty_feeds_returns_empty(self):
-        result = asyncio.get_event_loop().run_until_complete(
+        result = asyncio.run(
             fetch_all_feeds(feeds=[])
         )
         assert result == []
@@ -242,7 +242,7 @@ class TestFetchAllFeeds:
         mock_session_cls.return_value = mock_session
 
         test_feed = RSSFeed("mock", "모크", "https://mock.com/rss", "종합")
-        result = asyncio.get_event_loop().run_until_complete(
+        result = asyncio.run(
             fetch_all_feeds(feeds=[test_feed])
         )
         assert len(result) == 2
@@ -264,7 +264,7 @@ class TestFetchAllFeeds:
         mock_session_cls.return_value = mock_session
 
         test_feed = RSSFeed("fail", "실패", "https://fail.com/rss", "종합")
-        result = asyncio.get_event_loop().run_until_complete(
+        result = asyncio.run(
             fetch_all_feeds(feeds=[test_feed])
         )
         assert result == []
@@ -287,7 +287,7 @@ class TestFetchAllFeeds:
         # 동일 피드 2번 수집 (같은 XML 반환)
         feed_a = RSSFeed("a", "A", "https://a.com/rss", "종합")
         feed_b = RSSFeed("b", "B", "https://b.com/rss", "종합")
-        result = asyncio.get_event_loop().run_until_complete(
+        result = asyncio.run(
             fetch_all_feeds(feeds=[feed_a, feed_b])
         )
         # 2피드 x 2기사 = 4건이지만 제목 동일하므로 2건

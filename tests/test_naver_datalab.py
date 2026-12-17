@@ -201,7 +201,7 @@ SAMPLE_DATALAB_RESPONSE = {
 
 class TestVerifyTrends:
     def test_empty_keywords(self):
-        result = asyncio.get_event_loop().run_until_complete(
+        result = asyncio.run(
             verify_trends([])
         )
         assert result == []
@@ -224,7 +224,7 @@ class TestVerifyTrends:
         mock_session.__aexit__ = AsyncMock(return_value=False)
         mock_session_cls.return_value = mock_session
 
-        result = asyncio.get_event_loop().run_until_complete(
+        result = asyncio.run(
             verify_trends(["AI", "트럼프"])
         )
         assert len(result) == 2
@@ -258,7 +258,7 @@ class TestVerifyTrends:
         mock_session.__aexit__ = AsyncMock(return_value=False)
         mock_session_cls.return_value = mock_session
 
-        result = asyncio.get_event_loop().run_until_complete(
+        result = asyncio.run(
             verify_trends(["없는키워드"])
         )
         assert len(result) == 1
@@ -269,7 +269,7 @@ class TestVerifyTrends:
         mock_config.NAVER_CLIENT_ID = ""
         mock_config.NAVER_CLIENT_SECRET = ""
 
-        result = asyncio.get_event_loop().run_until_complete(
+        result = asyncio.run(
             verify_trends(["테스트"])
         )
         # 키 없어도 crash 안 하고 빈 추이 + 유지 태그

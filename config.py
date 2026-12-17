@@ -232,3 +232,10 @@ YOUTUBE_EN_QUERIES = ["data breach", "hacked", "cyberattack", "ransomware", "sca
 YOUTUBE_EN_REGION = "US"
 YOUTUBE_EN_LANGUAGE = "en"
 YOUTUBE_KR_QUERY_LIMIT = 5               # 한국어: 리포트 키워드 상위 N개만 검색
+
+# ──────────────────────────────────────────────
+# Notion (v2.10) — 리포트 사본을 노션 페이지로 저장 (Claude가 노션 커넥터로 읽음)
+# Internal connection 토큰 + 그 연결을 추가한 부모 페이지 ID. 둘 중 하나라도 없으면 저장 생략
+# ──────────────────────────────────────────────
+NOTION_TOKEN = os.getenv("NOTION_TOKEN", "")
+NOTION_PARENT_PAGE_ID = os.getenv("NOTION_PARENT_PAGE_ID", "")
