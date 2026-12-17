@@ -159,7 +159,13 @@ async def run() -> int:
 
     # ── YouTube 채널 수집 (리포트 키워드 기준, 실패해도 리포트 진행) ──
     try:
-        report.youtube_channels = await fetch_youtube_channels(build_youtube_queries(report))
+        report.youtube_channels_en = await fetch_youtube_channels(
+            [(q, q) for q in config.YOUTUBE_EN_QUERIES],
+            region=config.YOUTUBE_EN_REGION, language=config.YOUTUBE_EN_LANGUAGE,
+        )
+        report.youtube_channels = await fetch_youtube_channels(
+            build_youtube_queries(report)[:config.YOUTUBE_KR_QUERY_LIMIT],
+        )
     except Exception as e:
         logger.error(f"YouTube 수집 실패 (리포트는 계속): {e}")
 

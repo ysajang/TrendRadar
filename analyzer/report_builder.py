@@ -83,6 +83,9 @@ class ReportData:
     # 섹션 8: YouTube 채널 (dict 리스트 — collector.youtube_channels 결과)
     youtube_channels: list[dict] = field(default_factory=list)
 
+    # 섹션 9: YouTube 영어 (고정 주제 검색어, 미국 · 영어)
+    youtube_channels_en: list[dict] = field(default_factory=list)
+
 
 def _map_datalab_tags(
     layer3_items: list[TrendItem],

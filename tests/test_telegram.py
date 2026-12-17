@@ -266,7 +266,7 @@ class TestYoutubeSection:
             _yt_channel("채널B", "시내버스 정상 운행"),
         ])]
         result = format_report(report)
-        assert "📺 YouTube (최근 48시간 · 조회순 · YouTube API)" in result
+        assert "📺 YouTube 한국어 (최근 48시간 · 조회순 · YouTube API)" in result
         assert "▸ [버스] 채널A (구독 12.3만) · 버스 파업 타결 (조회 4.5만)" in result
         assert "   채널B · 시내버스 정상 운행" in result
 
@@ -297,3 +297,28 @@ class TestYoutubeSection:
         assert _format_count(10000) == "1.0만"
         assert _format_count(123000) == "12.3만"
         assert _format_count(1500000) == "150.0만"
+
+
+class TestYoutubeEnglishSection:
+    def test_english_section_before_top10(self):
+        report = _make_report(top_keywords=[_make_top_kw("트럼프")])
+        report.youtube_channels_en = [_yt_entry("data breach", [
+            _yt_channel("ChanA", "274 Million Leaked", subs=5000, views=12000),
+        ])]
+        result = format_report(report)
+        assert "📺 YouTube 영어 (최근 48시간 · 조회순 · YouTube API)" in result
+        assert "▸ [data breach] ChanA (구독 5000) · 274 Million Leaked (조회 1.2만)" in result
+        assert result.index("YouTube 영어") < result.index("급상승 키워드 TOP 10")
+
+    def test_english_and_korean_sections_separate(self):
+        report = _make_report()
+        report.youtube_channels_en = [_yt_entry("scam", [_yt_channel("E", "scam video")])]
+        report.youtube_channels = [_yt_entry("버스", [_yt_channel("K", "버스 영상")])]
+        result = format_report(report)
+        assert result.count("📺 YouTube") == 2
+        assert result.index("[scam]") < result.index("YouTube 한국어") < result.index("[버스]")
+
+    def test_empty_english_section_omitted(self):
+        report = _make_report()
+        report.youtube_channels_en = [_yt_entry("hacked", [])]
+        assert "YouTube 영어" not in format_report(report)

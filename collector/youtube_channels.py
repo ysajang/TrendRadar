@@ -102,7 +102,9 @@ def _error_reason(body: dict) -> str:
     return str(error.get("status", "")) or "unknown"
 
 
-async def _search_once(session: aiohttp.ClientSession, query: str) -> list[dict] | None:
+async def _search_once(
+    session: aiohttp.ClientSession, query: str, region: str = "KR", language: str = "ko",
+) -> list[dict] | None:
     """
     search.list 1회
     성공 → items / 재시도할 만한 실패(5xx·429·연결) → None
@@ -116,8 +118,8 @@ async def _search_once(session: aiohttp.ClientSession, query: str) -> list[dict]
         "part": "snippet",
         "type": "video",
         "q": query,
-        "regionCode": "KR",
-        "relevanceLanguage": "ko",
+        "regionCode": region,
+        "relevanceLanguage": language,
         "order": "viewCount",
         "publishedAfter": published_after,
         "maxResults": config.YOUTUBE_SEARCH_MAX_RESULTS,
@@ -143,11 +145,13 @@ async def _search_once(session: aiohttp.ClientSession, query: str) -> list[dict]
         return None
 
 
-async def _search(session: aiohttp.ClientSession, query: str) -> list[dict] | None:
+async def _search(
+    session: aiohttp.ClientSession, query: str, region: str = "KR", language: str = "ko",
+) -> list[dict] | None:
     """실패 시 1회 재시도"""
-    items = await _search_once(session, query)
+    items = await _search_once(session, query, region, language)
     if items is None:
-        items = await _search_once(session, query)
+        items = await _search_once(session, query, region, language)
     return items
 
 
@@ -221,12 +225,15 @@ def _apply_statistics(results: list[dict], video_stats: dict, channel_stats: dic
 # 수집 메인
 # ──────────────────────────────────────────────
 
-async def fetch_youtube_channels(queries: list[tuple[str, str]]) -> list[dict]:
+async def fetch_youtube_channels(
+    queries: list[tuple[str, str]], region: str = "KR", language: str = "ko",
+) -> list[dict]:
     """
     키워드별 YouTube 채널 수집 (실패해도 예외를 던지지 않음)
 
     Args:
         queries: (표시 키워드, 검색어) 리스트
+        region, language: search.list regionCode / relevanceLanguage (기본 한국)
 
     Returns:
         [{"keyword", "query", "channels": [{"channel_id", "channel_title",
@@ -243,7 +250,7 @@ async def fetch_youtube_channels(queries: list[tuple[str, str]]) -> list[dict]:
         async with aiohttp.ClientSession() as session:
             for keyword, query in queries:
                 try:
-                    items = await _search(session, query)
+                    items = await _search(session, query, region, language)
                 except (_QuotaExhausted, _RequestRejected) as e:
                     logger.warning(f"YouTube 검색 중단: {e} (남은 키워드 건너뜀)")
                     break

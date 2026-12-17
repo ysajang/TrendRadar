@@ -49,7 +49,7 @@ def _truncate_title(title: str) -> str:
     return title
 
 
-def _format_youtube_section(entries: list[dict]) -> list[str]:
+def _format_youtube_section(entries: list[dict], label: str = "YouTube") -> list[str]:
     """YouTube 섹션 줄 목록. 채널이 하나도 없으면 빈 리스트 (섹션 생략)"""
     body: list[str] = []
     for entry in entries:
@@ -68,7 +68,7 @@ def _format_youtube_section(entries: list[dict]) -> list[str]:
         return []
     return [
         "━━━━━━━━━━━━━━━━━━━━",
-        f"📺 YouTube (최근 {config.YOUTUBE_LOOKBACK_HOURS}시간 · 조회순 · YouTube API)",
+        f"📺 {label} (최근 {config.YOUTUBE_LOOKBACK_HOURS}시간 · 조회순 · YouTube API)",
         "━━━━━━━━━━━━━━━━━━━━",
         *body,
         "",
@@ -102,6 +102,9 @@ def format_report(report: ReportData) -> str:
         for kw in report.action_signals:
             lines.append(f"⭐ {kw.keyword} ({kw.count}회) {kw.source_tag}")
         lines.append("")
+
+    # ── 섹션 0.5: 📺 YouTube 영어 (해킹·유출·사기) ──
+    lines.extend(_format_youtube_section(report.youtube_channels_en, "YouTube 영어"))
 
     # ── 섹션 1: 급상승 키워드 TOP 10 ──
     lines.append("━━━━━━━━━━━━━━━━━━━━")
@@ -197,7 +200,7 @@ def format_report(report: ReportData) -> str:
         lines.append("")
 
     # ── 섹션 3.6: 📺 YouTube 채널 ──
-    lines.extend(_format_youtube_section(report.youtube_channels))
+    lines.extend(_format_youtube_section(report.youtube_channels, "YouTube 한국어"))
 
     # ── 섹션 4: 7일 추이 요약 (종합 + 엔터 통합) ──
     if report.trend_highlights:

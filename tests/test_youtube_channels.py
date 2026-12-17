@@ -289,3 +289,45 @@ class TestRequestRejected:
         ])
         result = _run(api, [("a", "a"), ("b", "b")])
         assert [r["keyword"] for r in result] == ["a"]
+
+
+class TestRegionLanguage:
+    def test_english_search_params(self):
+        api = _FakeApi([_resp(200, _search_body([]))])
+        session = AsyncMock()
+        session.get = MagicMock(side_effect=api.get)
+        session.__aenter__ = AsyncMock(return_value=session)
+        session.__aexit__ = AsyncMock(return_value=False)
+        with patch("collector.youtube_channels.aiohttp.ClientSession", return_value=session):
+            asyncio.run(yt.fetch_youtube_channels([("data breach", "data breach")], region="US", language="en"))
+        _, params = api.search_calls()[0]
+        assert params["regionCode"] == "US"
+        assert params["relevanceLanguage"] == "en"
+        assert params["q"] == "data breach"
+
+    def test_retry_keeps_region(self):
+        api = _FakeApi([_resp(500, {}), _resp(200, _search_body([]))])
+        session = AsyncMock()
+        session.get = MagicMock(side_effect=api.get)
+        session.__aenter__ = AsyncMock(return_value=session)
+        session.__aexit__ = AsyncMock(return_value=False)
+        with patch("collector.youtube_channels.aiohttp.ClientSession", return_value=session):
+            asyncio.run(yt.fetch_youtube_channels([("scam", "scam")], region="US", language="en"))
+        calls = api.search_calls()
+        assert len(calls) == 2
+        assert all(c[1]["regionCode"] == "US" for c in calls)
+
+    def test_shared_daily_limit_across_calls(self, monkeypatch):
+        monkeypatch.setattr(config, "YOUTUBE_DAILY_SEARCH_LIMIT", 10)
+        en = [(q, q) for q in config.YOUTUBE_EN_QUERIES]
+        api = _FakeApi([_resp(200, _search_body([])) for _ in range(10)])
+        session = AsyncMock()
+        session.get = MagicMock(side_effect=api.get)
+        session.__aenter__ = AsyncMock(return_value=session)
+        session.__aexit__ = AsyncMock(return_value=False)
+        with patch("collector.youtube_channels.aiohttp.ClientSession", return_value=session):
+            asyncio.run(yt.fetch_youtube_channels(en, region="US", language="en"))
+            kr = [(f"k{i}", f"k{i}") for i in range(8)][:config.YOUTUBE_KR_QUERY_LIMIT]
+            asyncio.run(yt.fetch_youtube_channels(kr))
+        assert len(api.search_calls()) == 10
+        assert _read_quota()["search_calls"] == 10

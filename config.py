@@ -225,3 +225,10 @@ YOUTUBE_LOOKBACK_HOURS = 48              # 최근 N시간 업로드만
 YOUTUBE_SEARCH_MAX_RESULTS = 10          # search.list 1페이지 결과 수 (페이지 넘김 금지)
 YOUTUBE_CHANNELS_PER_KEYWORD = 3         # 키워드당 표시 채널 수
 YOUTUBE_QUOTA_PATH = DATA_DIR / "youtube_quota.json"
+
+# 하루 search 10회를 영어 5 + 한국어 5로 나눔 (영어 먼저 실행)
+# 영어: 고정 주제 검색어, 미국 지역 · 영어. 영어 사이버·사기 해설 채널(와이사장)용
+YOUTUBE_EN_QUERIES = ["data breach", "hacked", "cyberattack", "ransomware", "scam"]
+YOUTUBE_EN_REGION = "US"
+YOUTUBE_EN_LANGUAGE = "en"
+YOUTUBE_KR_QUERY_LIMIT = 5               # 한국어: 리포트 키워드 상위 N개만 검색
